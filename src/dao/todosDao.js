@@ -2,7 +2,15 @@ import db from "@/lib/db";
 
 // SQLite stores completed as 0/1, the rest of the app gets true/false
 function mapTodoRow(row) {
-  return { ...row, completed: Boolean(row.completed) };
+  return {
+    id: Number(row.id),
+    userId: Number(row.user_id),
+    title: row.title,
+    description: row.description,
+    completed: Boolean(row.completed),
+    scheduledDate: row.scheduled_date,
+    createdAt: row.created_at,
+  };
 }
 
 export async function getTodos(userId) {
@@ -11,6 +19,14 @@ export async function getTodos(userId) {
     args: [userId],
   });
   return rows.map((row) => mapTodoRow(row));
+}
+
+export async function getTodoById(id, userId) {
+  const { rows } = await db.execute({
+    sql: "SELECT * FROM todos WHERE id = ? AND user_id = ?",
+    args: [id, userId],
+  });
+  return rows[0] ? mapTodoRow(rows[0]) : null;
 }
 
 export async function createTodo(userId, title, description, scheduledDate) {

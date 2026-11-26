@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { getTodos, createTodo } from "@/dao/todosDao";
+import { getTodos, createTodo, getTodoById } from "@/dao/todosDao";
 
 function isValidDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -66,7 +66,9 @@ export async function POST(request) {
 
   try {
     const id = await createTodo(user.id, title, description, scheduledDate);
-    return NextResponse.json({ id }, { status: 201 });
+    const newTodo = await getTodoById(id, user.id);
+
+    return NextResponse.json(newTodo, { status: 201 });
   } catch (error) {
     console.error("Creating todo failed:", error);
     return NextResponse.json(
