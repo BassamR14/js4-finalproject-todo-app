@@ -3,13 +3,15 @@
 import { useState } from "react";
 import TodosList from "./TodosList";
 import TodoForm from "./TodoForm";
-import { searchTodos } from "@/lib/todoFilters";
+import { searchTodos, filterByStatus, sortByStatus } from "@/lib/todoFilters";
 import TodoToolBar from "./TodoToolBar";
 
 export default function TodosView({ initialTodos }) {
   const [todos, setTodos] = useState(initialTodos);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
+  const [status, setStatus] = useState("all");
+  const [sort, setSort] = useState("all");
 
   async function handleComplete(id) {
     setError("");
@@ -85,7 +87,10 @@ export default function TodosView({ initialTodos }) {
     }
   }
 
-  const visibleTodos = searchTodos(todos, query);
+  const visibleTodos = sortByStatus(
+    filterByStatus(searchTodos(todos, query), status),
+    sort,
+  );
 
   return (
     <div className="flex flex-1 flex-col md:flex-row">
@@ -105,10 +110,17 @@ export default function TodosView({ initialTodos }) {
           </div>
         ) : (
           <div>
-            <TodoToolBar query={query} onQueryChange={setQuery} />
+            <TodoToolBar
+              query={query}
+              onQueryChange={setQuery}
+              status={status}
+              onStatusChange={setStatus}
+              sort={sort}
+              onSortChange={setSort}
+            />
             {visibleTodos.length === 0 ? (
               <p className="text-center text-muted">
-                No todos match your search.
+                No todos match what you are looking for.
               </p>
             ) : (
               <TodosList
