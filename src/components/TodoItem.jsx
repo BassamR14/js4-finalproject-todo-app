@@ -5,13 +5,22 @@ export default function TodoItem({
   handleDelete,
 }) {
   return (
-    <div className="flex flex-col h-72 bg-surface p-5 rounded-xl shadow-md border border-accent/40">
-      <h3 className="text-xl font-bold text-foreground break-words">
+    <div
+      className={`flex flex-col h-72 p-5 rounded-xl shadow-md border border-accent/40 transition-colors ${
+        todo.completed ? "bg-surface-done" : "bg-surface"
+      }`}>
+      <h3
+        className={`text-xl font-bold text-foreground break-words ${
+          todo.completed ? "line-through" : ""
+        }`}>
         {todo.title}
       </h3>
 
       <section className="flex-1 min-h-0 overflow-y-auto mb-3 pr-2">
-        <p className="text-muted text-sm whitespace-pre-wrap break-words">
+        <p
+          className={`text-muted text-sm whitespace-pre-wrap break-words ${
+            todo.completed ? "line-through" : ""
+          }`}>
           {todo.description}
         </p>
       </section>

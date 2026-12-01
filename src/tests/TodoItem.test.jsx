@@ -22,12 +22,15 @@ test("Renders a todo item with complete button", () => {
   expect(screen.getByRole("button", { name: "Complete" })).toBeInTheDocument();
 });
 
-test("Render a completed todo item, i.e. complete button is not there", () => {
+test("Render a completed todo item, i.e. complete button is not there & title has a strike through", () => {
   render(<TodoItem todo={completedTodo} />);
   expect(screen.getByRole("heading", { name: "Buy milk" })).toBeInTheDocument();
   expect(
     screen.queryByRole("button", { name: "Complete" }),
   ).not.toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Buy milk" })).toHaveClass(
+    "line-through",
+  );
 });
 
 test("Clicking Complete calls handleComplete with the todo id", async () => {

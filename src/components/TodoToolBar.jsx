@@ -7,7 +7,7 @@ export default function TodoToolBar({
   onSortChange,
 }) {
   return (
-    <div className="mb-4 flex gap-4">
+    <div className="mb-4 flex gap-4 flex-wrap">
       <label className="flex w-full max-w-sm items-center gap-2 text-sm font-medium text-foreground">
         Search:
         <input
@@ -29,7 +29,7 @@ export default function TodoToolBar({
           onChange={(e) => onStatusChange(e.target.value)}
           className="min-w-0 flex-1 rounded border border-accent bg-surface px-3 py-2 text-base font-normal placeholder:text-muted focus:border-accent-strong focus:outline-hidden focus:ring-2 focus:ring-accent/40">
           <option value="all">All Todos</option>
-          <option value="incomplete"> Incomplete Todos </option>
+          <option value="incomplete">Incomplete Todos</option>
           <option value="completed"> Completed Todos </option>
         </select>
       </label>
@@ -40,8 +40,8 @@ export default function TodoToolBar({
           name="sort"
           value={sort}
           onChange={(e) => onSortChange(e.target.value)}
-          className="min-w-0 flex-1 rounded border border-accent bg-surface px-3 py-2 text-base font-normal">
-          <option value="all">Default</option>
+          className="min-w-0 flex-1 rounded border border-accent bg-surface px-3 py-2 text-base font-normal focus:border-accent-strong focus:outline-hidden focus:ring-2 focus:ring-accent/40">
+          <option value="default">Default</option>
           <option value="incomplete">Incomplete First</option>
           <option value="completed">Completed First</option>
         </select>

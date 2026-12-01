@@ -6,6 +6,7 @@
   --color-surface: #e8e1d6; /* inputs and cards: a lighter tint of your background */
   --color-foreground: #2d2a26; /* main text */
   --color-muted: #4f4a43; /* hints, secondary text */
+  --color-surface-done: #c9bfaf; /*card color when todo is complted*/
 
   /* Buttons */
   --color-button: #a77e58;
