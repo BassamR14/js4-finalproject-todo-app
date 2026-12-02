@@ -2,6 +2,7 @@ import TodoItem from "./TodoItem";
 
 export default function TodosList({
   todos,
+  editingId,
   handleComplete,
   handleEdit,
   handleDelete,
@@ -12,6 +13,7 @@ export default function TodosList({
         <TodoItem
           key={todo.id}
           todo={todo}
+          isEditing={todo.id === editingId}
           handleComplete={handleComplete}
           handleEdit={handleEdit}
           handleDelete={handleDelete}

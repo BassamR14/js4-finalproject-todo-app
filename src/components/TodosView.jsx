@@ -12,6 +12,7 @@ export default function TodosView({ initialTodos }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
   const [sort, setSort] = useState("all");
+  const [editingId, setEditingId] = useState(null);
 
   async function handleComplete(id) {
     setError("");
@@ -41,6 +42,7 @@ export default function TodosView({ initialTodos }) {
 
   async function handleDelete(id) {
     setError("");
+    if (id === editingId) setEditingId(null);
 
     try {
       const res = await fetch(`/api/todos/${id}`, {
@@ -59,7 +61,38 @@ export default function TodosView({ initialTodos }) {
     }
   }
 
-  async function handleEdit(id) {}
+  const editingTodo = todos.find((todo) => todo.id === editingId) ?? null;
+
+  function handleEdit(id) {
+    setError("");
+    setEditingId(id);
+  }
+
+  async function updateTodo(id, changes) {
+    setError("");
+
+    try {
+      const res = await fetch(`/api/todos/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(changes),
+      });
+
+      if (!res.ok) {
+        setError((await res.json()).message);
+        return false;
+      }
+
+      const updated = await res.json();
+
+      setTodos((prev) => prev.map((todo) => (todo.id === id ? updated : todo)));
+      setEditingId(null);
+    } catch (err) {
+      console.log(err);
+      setError("Something went wrong. Please try again.");
+      return false;
+    }
+  }
 
   async function createTodo(formData) {
     setError("");
@@ -97,7 +130,16 @@ export default function TodosView({ initialTodos }) {
       <div className="w-full md:w-1/4 p-6 flex flex-col gap-6 md:sticky md:top-0  md:self-start">
         <section></section>
         <section>
-          <TodoForm createTodo={createTodo} />
+          <TodoForm
+            key={editingId ?? "new"}
+            todo={editingTodo}
+            onSubmit={
+              editingTodo
+                ? (data) => updateTodo(editingTodo.id, data)
+                : createTodo
+            }
+            onCancel={() => setEditingId(null)}
+          />
           {error && <p role="alert">{error}</p>}
         </section>
       </div>
@@ -125,6 +167,7 @@ export default function TodosView({ initialTodos }) {
             ) : (
               <TodosList
                 todos={visibleTodos}
+                editingId={editingId}
                 handleComplete={handleComplete}
                 handleEdit={handleEdit}
                 handleDelete={handleDelete}

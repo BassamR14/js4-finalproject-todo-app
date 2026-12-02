@@ -60,3 +60,9 @@ test("Clicking Delete calls handleDelete with the todo id", async () => {
   // Guards against passing the click event instead of the id (onClick={handleDelete})
   expect(handleDelete).toHaveBeenCalledWith(testTodo.id);
 });
+
+test("Highlights the card that is being edited", () => {
+  const { container } = render(<TodoItem todo={testTodo} isEditing />);
+
+  expect(container.firstChild).toHaveClass("ring-2");
+});

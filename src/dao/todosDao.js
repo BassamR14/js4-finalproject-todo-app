@@ -48,6 +48,21 @@ export async function updateTodoCompleted(id, userId, completed) {
   return result.rowsAffected;
 }
 
+export async function updateTodoDetails(
+  id,
+  userId,
+  title,
+  description,
+  scheduledDate,
+) {
+  const result = await db.execute({
+    sql: `UPDATE todos SET title = ?, description = ?, scheduled_date = ?
+          WHERE id = ? AND user_id = ?`,
+    args: [title, description, scheduledDate, id, userId],
+  });
+  return result.rowsAffected;
+}
+
 export async function deleteTodo(id, userId) {
   const result = await db.execute({
     sql: "DELETE FROM todos WHERE id = ? AND user_id = ?",

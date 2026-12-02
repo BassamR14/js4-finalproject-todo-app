@@ -1,5 +1,6 @@
 export default function TodoItem({
   todo,
+  isEditing = false,
   handleComplete,
   handleEdit,
   handleDelete,
@@ -8,7 +9,7 @@ export default function TodoItem({
     <div
       className={`flex flex-col h-72 p-5 rounded-xl shadow-md border border-accent/40 transition-colors ${
         todo.completed ? "bg-surface-done" : "bg-surface"
-      }`}>
+      } ${isEditing ? "ring-2 ring-accent-strong" : ""}`}>
       <h3
         className={`text-xl font-bold text-foreground break-words ${
           todo.completed ? "line-through" : ""

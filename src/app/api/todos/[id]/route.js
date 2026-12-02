@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { updateTodoCompleted, deleteTodo } from "@/dao/todosDao";
+import {
+  updateTodoCompleted,
+  updateTodoDetails,
+  getTodoById,
+  deleteTodo,
+} from "@/dao/todosDao";
+import { validateTodoDetails } from "@/lib/validation";
 
 function parseId(value) {
   const id = Number(value);
@@ -25,19 +31,44 @@ export async function PATCH(request, { params }) {
     return NextResponse.json({ message: "Invalid JSON" }, { status: 400 });
   }
 
-  if (typeof body.completed !== "boolean") {
-    return NextResponse.json(
-      { message: "completed must be true or false" },
-      { status: 400 },
-    );
-  }
-
   try {
-    const changes = await updateTodoCompleted(id, user.id, body.completed);
+    let changes;
+
+    if (body.completed !== undefined) {
+      // Toggle completion
+      if (typeof body.completed !== "boolean") {
+        return NextResponse.json(
+          { message: "completed must be true or false" },
+          { status: 400 },
+        );
+      }
+      changes = await updateTodoCompleted(id, user.id, body.completed);
+    } else if (body.title !== undefined) {
+      // Edit the details
+      const { error, value } = validateTodoDetails(body);
+      if (error) {
+        return NextResponse.json({ message: error }, { status: 400 });
+      }
+      changes = await updateTodoDetails(
+        id,
+        user.id,
+        value.title,
+        value.description,
+        value.scheduledDate,
+      );
+    } else {
+      return NextResponse.json(
+        { message: "Nothing to update" },
+        { status: 400 },
+      );
+    }
+
     if (changes === 0) {
       return NextResponse.json({ message: "Todo not found" }, { status: 404 });
     }
-    return NextResponse.json({ id, completed: body.completed });
+
+    const todo = await getTodoById(id, user.id);
+    return NextResponse.json(todo);
   } catch (error) {
     console.error("Updating todo failed:", error);
     return NextResponse.json(
